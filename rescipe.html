@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tastoria - Recipes</title>
+<style>
+body { font-family: Arial; background:#111; color:white; margin:0; }
+header { display:flex; justify-content:space-between; align-items:center; background:#0b1e3a; padding:15px 30px; }
+.logo { color:#66c0f4; font-size:20px; }
+nav button { margin-left:10px; padding:8px 12px; border:none; border-radius:6px; cursor:pointer; }
+.container { max-width:800px; margin:40px auto; background:#222; padding:25px; border-radius:12px; }
+input, textarea { width:100%; padding:10px; margin:8px 0; border-radius:6px; border:none; }
+button.main { width:100%; padding:12px; background:#f39c12; color:white; border:none; border-radius:8px; cursor:pointer; }
+.recipe { background:#333; margin-top:15px; padding:15px; border-radius:10px; }
+.user { display:flex; align-items:center; gap:10px; }
+.user img { width:35px; height:35px; border-radius:50%; }
+.actions button { margin-right:5px; margin-top:5px; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🍔 Tastoria</div>
+    <nav>
+        <button onclick="goProfile()">Profile</button>
+        <button id="adminBtn" style="display:none;" onclick="goAdmin()">Admin</button>
+        <button onclick="logout()">Logout</button>
+         <a href="index.html">Home</a>
+        <a href="rescipe.html">Recipe Reviews</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<div class="container">
+<h2>Create Recipe</h2>
+<input id="mealName" placeholder="Meal Name">
+<textarea id="ingredients" placeholder="Ingredients"></textarea>
+<textarea id="equipment" placeholder="Equipment"></textarea>
+<textarea id="method" placeholder="Method"></textarea>
+<input id="video" placeholder="YouTube link (optional)">
+<button class="main" onclick="addRecipe()">Post Recipe</button>
+
+<hr>
+<input id="search" placeholder="Search..." oninput="searchRecipes()">
+<div id="recipes"></div>
+</div>
+
+<script>
+const OWNER_EMAIL = "howardkieran901@hotmail.com";
+
+// LOAD CURRENT USER
+let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if(!currentUser){ alert("Login first"); window.location.href="login.html"; }
+
+// SHOW ADMIN BUTTON ONLY FOR OWNER
+if(currentUser.email === OWNER_EMAIL){
+    document.getElementById("adminBtn").style.display = "inline-block";
+}
+
+// LOAD RECIPES
+let recipes = JSON.parse(localStorage.getItem('recipes')) || [];
+let filtered = [...recipes];
+
+// NAV
+function logout(){ localStorage.removeItem('currentUser'); window.location.href="login.html"; }
+function goProfile(){ window.location.href="profile.html"; }
+function goAdmin(){ window.location.href="admin.html"; }
+
+// SAVE FUNCTION
+function saveRecipes(){ localStorage.setItem('recipes', JSON.stringify(recipes)); }
+
+// ADD RECIPE
+function addRecipe(){
+    const meal = mealName.value.trim();
+    const ing = ingredients.value.trim();
+    const eq = equipment.value.trim();
+    const met = method.value.trim();
+    const vid = video.value.trim();
+
+    if(!meal || !ing || !eq || !met){ alert("Fill all fields"); return; }
+
+    recipes.push({
+        email: currentUser.email,
+        username: currentUser.username || currentUser.email,
+        profilePic: currentUser.profilePic || "",
+        meal, ingredients:ing, equipment:eq, method:met, video:vid,
+        votes:{}, likes:0, dislikes:0, comments:[]
+    });
+
+    saveRecipes();
+    render();
+
+    mealName.value=""; ingredients.value=""; equipment.value=""; method.value=""; video.value="";
+}
+
+// SEARCH
+function searchRecipes(){
+    const s = search.value.toLowerCase();
+    filtered = recipes.filter(r =>
+        r.meal.toLowerCase().includes(s) ||
+        r.ingredients.toLowerCase().includes(s) ||
+        r.method.toLowerCase().includes(s)
+    );
+    render();
+}
+
+// RENDER
+function render(){
+    const box = document.getElementById("recipes");
+    box.innerHTML="";
+    const list = filtered.length ? filtered : recipes;
+
+    list.slice().reverse().forEach((r,i)=>{
+        const canDelete = r.email===currentUser.email || currentUser.email===OWNER_EMAIL;
+
+        let videoHTML="";
+        if(r.video){ const embed = r.video.replace("watch?v=","embed/"); videoHTML = `<iframe width="100%" height="200" src="${embed}"></iframe>`; }
+
+        const div = document.createElement("div");
+        div.className="recipe";
+        div.innerHTML=`
+            <div class="user">
+                <img src="${r.profilePic || 'https://via.placeholder.com/35'}">
+                <b>${r.username}</b>
+            </div>
+
+            <h3>${r.meal}</h3>
+            ${videoHTML}
+            <p><b>Ingredients:</b> ${r.ingredients}</p>
+            <p><b>Equipment:</b> ${r.equipment}</p>
+            <p><b>Method:</b> ${r.method}</p>
+
+            <div class="actions">
+                <button onclick="like(${i})">👍 ${r.likes}</button>
+                <button onclick="dislike(${i})">👎 ${r.dislikes}</button>
+                ${canDelete? `<button onclick="del(${i})">Delete</button>` : ""}
+            </div>
+
+            <input id="c${i}" placeholder="Comment">
+            <button onclick="comment(${i})">Add</button>
+            <div>${r.comments.map(c=>`<p>${c}</p>`).join("")}</div>
+        `;
+        box.appendChild(div);
+    });
+}
+
+// LIKE/DISLIKE
+function like(i){
+    let r = recipes[i], u = currentUser.email;
+    if(r.votes[u]==="like") delete r.votes[u]; else r.votes[u]="like";
+    r.likes = Object.values(r.votes).filter(v=>"like"===v).length;
+    r.dislikes = Object.values(r.votes).filter(v=>"dislike"===v).length;
+    saveRecipes(); render();
+}
+function dislike(i){
+    let r = recipes[i], u = currentUser.email;
+    if(r.votes[u]==="dislike") delete r.votes[u]; else r.votes[u]="dislike";
+    r.likes = Object.values(r.votes).filter(v=>"like"===v).length;
+    r.dislikes = Object.values(r.votes).filter(v=>"dislike"===v).length;
+    saveRecipes(); render();
+}
+
+// COMMENT
+function comment(i){
+    const val = document.getElementById("c"+i).value;
+    if(!val) return;
+    recipes[i].comments.push(val);
+    saveRecipes(); render();
+}
+
+// DELETE
+function del(i){
+    if(confirm("Delete recipe?")){ recipes.splice(i,1); saveRecipes(); render(); }
+}
+
+// INITIAL RENDER
+render();
+</script>
+</body>
+</html>

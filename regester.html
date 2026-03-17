@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register - Tastoria</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #1b1b1b, #111);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+.login-container {
+    background: #222;
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+}
+.login-container input {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+}
+.login-container button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    background: #f39c12;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.login-container button:hover {
+    background: #e67e22;
+} 
+</style>
+</head>
+<body>
+
+<div class="login-container">
+    <h1>Register</h1>
+    <input type="email" id="regEmail" placeholder="Email" required>
+    <input type="password" id="regPassword" placeholder="Password" required>
+    <button onclick="register()">Register</button>
+</div>
+
+<div> 
+<p1>Already have an account?</p1>
+<button onclick="window.location.href='login.html'">Login</button>
+</div>
+
+<script type="module">
+  // Import the functions you need from the modular SDK
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } 
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  // Your Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyAvN_dDlBgxxJBwL30GZQgYDQdSvtcU6Tc",
+    authDomain: "community-site-c7de2.firebaseapp.com",
+    projectId: "community-site-c7de2",
+    storageBucket: "community-site-c7de2.firebasestorage.app",
+    messagingSenderId: "688996482373",
+    appId: "1:688996482373:web:d44d9689688e22c233122c"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Example login function
+  window.login = function() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    signInWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        alert("Login successful!");
+        window.location.href = "index.html";
+      })
+      .catch((error) => {
+        alert(error.message);
+      });
+  }
+
+  // Example register function
+  window.register = function() {
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        alert("Registration successful!");
+        window.location.href = "login.html";
+      })
+      .catch((error) => {
+        alert(error.message);
+      });
+  }
+
+  // Example forgot password function
+  window.forgotPassword = function() {
+    const email = prompt("Enter your email for password reset:");
+    if (!email) return;
+
+    sendPasswordResetEmail(auth, email)
+      .then(() => {
+        alert("Password reset email sent!");
+      })
+      .catch((error) => {
+        alert(error.message);
+      });
+  }
+</script>
+
+</script>
+
+<script>
+function register() {
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+
+    if (!email || !password) {
+        alert("Please enter both email and password.");
+        return;
+    }
+
+    // Demo success
+    alert("Registration successful!\nEmail: " + email);
+    window.location.href = "login.html"; // Go back to login page
+    <p> allready have an account? </p>,
+    <button> onclick="window.location.href='login.html'"Login</button>
+}
+</script>
+
+</body>
+</html>

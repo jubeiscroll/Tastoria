@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tastoria - Login</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1b1b1b, #111);
+    color: white;
+    margin: 0;
+}
+
+/* Navbar */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0b1e3a;
+    padding: 15px 30px;
+}
+
+.logo { color: #66c0f4; font-size: 20px; font-weight: bold; }
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 15px;
+    padding: 8px 15px;
+    border-radius: 5px;
+}
+
+nav a:hover { background: #1b3b6a; color: #f39c12; }
+
+/* Container */
+.container {
+    max-width: 400px;
+    margin: 80px auto;
+    background: #222;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #f39c12;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover { background: #e67e22; }
+
+.switch {
+    margin-top: 15px;
+    color: #aaa;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🍔 Tastoria</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="rescipe.html">Recipes</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<div class="container" id="authBox">
+
+    <h2 id="formTitle">Login</h2>
+
+    <input type="text" id="username" placeholder="Username (signup only)" style="display:none;">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="submitForm()">Submit</button>
+
+    <p class="switch" onclick="toggleMode()">Switch to Sign Up</p>
+    <p class="switch" onclick="forgotPassword()">Forgot Password?</p>
+
+</div>
+
+<script>
+let isLogin = true;
+
+// Switch between login/signup
+function toggleMode() {
+    isLogin = !isLogin;
+
+    document.getElementById('formTitle').innerText = isLogin ? "Login" : "Sign Up";
+    document.getElementById('username').style.display = isLogin ? "none" : "block";
+}
+
+// Handle login/signup
+function submitForm() {
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value.trim();
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+
+    if (!email || !password || (!isLogin && !username)) {
+        alert("Fill all fields");
+        return;
+    }
+
+    if (isLogin) {
+        // LOGIN
+        const user = users.find(u => u.email === email && u.password === password);
+        if (!user) {
+            alert("Incorrect email or password");
+            return;
+        }
+
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        window.location.href = "rescipe.html";
+
+    } else {
+        // SIGNUP
+        if (users.find(u => u.email === email)) {
+            alert("Email already exists");
+            return;
+        }
+
+        const newUser = { username, email, password };
+        users.push(newUser);
+
+        // SAVE USERS
+        localStorage.setItem('users', JSON.stringify(users));
+
+        alert("Account created! You can now log in.");
+        toggleMode();
+    }
+}
+
+// REAL password reset
+function forgotPassword() {
+    const email = prompt("Enter your email:");
+    if (!email) return;
+
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    const index = users.findIndex(u => u.email === email);
+
+    if (index === -1) {
+        alert("No account found.");
+        return;
+    }
+
+    const newPassword = prompt("Enter new password:");
+    if (!newPassword) return;
+
+    users[index].password = newPassword;
+
+    // SAVE UPDATED USERS
+    localStorage.setItem('users', JSON.stringify(users));
+
+    alert("Password reset successful!");
+}
+
+// Auto login check
+const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if (currentUser) {
+    window.location.href = "rescipe.html";
+}
+</script>
+
+</body>
+</html>

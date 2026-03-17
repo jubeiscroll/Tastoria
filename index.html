@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home - Tastoria</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    margin: 0;
+}
+
+/* Navbar as dark blue rectangle */
+header.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #0b1e3a; /* Dark blue rectangle */
+    padding: 15px 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+}
+.logo-icon { font-size: 24px; }
+.logo-text { color: #66c0f4; font-size: 20px; }
+
+/* Nav links as tabs */
+header nav {
+    display: flex;
+    gap: 10px;
+}
+header nav a {
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 5px 5px 0 0;
+    background-color: #0b1e3a;
+    transition: 0.3s;
+    font-size: 16px;
+}
+header nav a.active,
+header nav a:hover {
+    background-color: #1b3b6a;
+    color: #f39c12;
+}
+
+/* Main content */
+.main {
+    padding: 60px 20px 40px;
+    text-align: center;
+}
+.main h1 { color: #f39c12; }
+.main p { max-width: 800px; margin: 20px auto; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">
+        <span class="logo-icon">🍔</span>
+        <span class="logo-text">Tastoria</span>
+    </div>
+    <nav>
+         <a href="index.html">Home</a>
+        <a href="rescipe.html">Recipe Reviews</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<div class="main">
+    <h1>Welcome to Tastoria</h1>
+    <p>A community website for recipe reviews. Explore our latest reviews and share your own! Do you have a recipe you want us to review? Register and share your thoughts!</p>
+</div>
+
+</body>
+</html>
